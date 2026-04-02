@@ -1,163 +1,119 @@
 # Air Quality Monitor
 
-An Arduino-based air quality monitoring system that detects smoke/gas and automatically controls an oxygen valve system with LCD display and LED indicators.
+Modular Arduino Uno project that monitors air quality using an MQ135 gas sensor, shows readings on a 16x2 I2C LCD, controls an alarm LED, and opens or closes an oxygen valve via servo.
 
-## Overview
+![Schematic](schematic/schematic.png)
 
-This project uses an MQ135 gas sensor to monitor air quality levels. When smoke or harmful gases are detected above the threshold, the system:
-- Displays warnings on an LCD screen
-- Activates an LED alarm
-- Automatically opens an oxygen valve using a servo motor
-- Provides real-time feedback via serial monitor
+---
 
 ## Features
 
-- **Real-time Air Quality Monitoring**: Continuous monitoring using MQ135 gas sensor
-- **LCD Display**: 16x2 I2C LCD shows current air quality readings and status
-- **Visual Alarm**: LED indicator for gas detection alerts
-- **Automatic Valve Control**: Servo-controlled oxygen valve that opens when gas is detected
-- **Serial Output**: Real-time sensor readings and system status via serial monitor
-- **Threshold-based Detection**: Configurable air quality threshold (default: 200)
+- Real-time MQ135 analog reading
+- Threshold-based smoke/gas detection (default threshold: 200)
+- LCD status output with live reading and detection message
+- Alarm LED control when gas is detected
+- Servo-driven oxygen valve control
+- Serial logs for monitoring and debugging
+- Modular codebase (separate modules per hardware component)
 
-## Hardware Requirements
+---
 
-### Components
-- Arduino Uno
-- MQ135 Gas Sensor
-- 16x2 LCD Display with I2C backpack
-- Servo Motor (for valve control)
-- LED (alarm indicator)
-- Jumper wires
-- Breadboard or PCB
+## Hardware
 
-### Pin Connections
+| Component | Qty | Notes |
+|-----------|-----|-------|
+| Arduino Uno | 1 | ATmega328P |
+| MQ135 Gas Sensor | 1 | Analog output used |
+| 16x2 LCD with I2C backpack | 1 | Address 0x27 |
+| Servo Motor | 1 | Valve actuator |
+| Red LED | 1 | Alarm indicator |
+| 220 ohm resistor | 1 | LED current limiting |
+| Breadboard + jumper wires | 1 set | Wiring |
 
-| Component | Arduino Pin | Notes |
-|-----------|-------------|-------|
-| MQ135 Sensor | A0 | Analog input |
-| Alarm LED | Pin 5 | Digital output |
-| Servo Motor | Pin 3 | PWM output |
-| LCD (I2C) | SDA/SCL | I2C communication (A4/A5 on Uno) |
+---
 
-### I2C LCD Address
-- Default LCD I2C address: `0x27`
-- If your LCD uses a different address, modify the address in the code
+## Wiring / Pinout
 
-## Software Requirements
+| Signal | Arduino Pin | Notes |
+|--------|-------------|-------|
+| MQ135 analog output | A0 | Sensor read input |
+| Alarm LED | D5 | HIGH when gas detected |
+| Servo signal | D3 | PWM control line |
+| LCD SDA | A4 | I2C data |
+| LCD SCL | A5 | I2C clock |
+| LCD VCC / GND | 5V / GND | Power |
+| MQ135 VCC / GND | 5V / GND | Power |
+| Servo VCC / GND | 5V / GND | Power (external 5V recommended if needed) |
 
-- **Platform**: PlatformIO
-- **Framework**: Arduino
-- **Board**: Arduino Uno
-- **Libraries**: 
-  - LiquidCrystal_I2C (for LCD control)
-  - Servo (for motor control)
-  - Arduino.h (core framework)
+---
 
-## Installation
+## Software Dependencies
 
-### Using PlatformIO
+| Library | Version | Purpose |
+|---------|---------|---------|
+| LiquidCrystal_I2C | ^1.1.4 | LCD driver |
+| Servo | ^1.2.2 | Servo motor control |
 
-1. Clone this repository or download the source code
-2. Open the project folder in VS Code with PlatformIO extension
-3. The required libraries are already specified in `platformio.ini`
-4. Build and upload to your Arduino Uno
+Dependencies are declared in platformio.ini.
 
-### Manual Library Installation
+---
 
-If using Arduino IDE:
-```
-Install the following libraries:
-- LiquidCrystal I2C by Frank de Brabander
-- Servo (usually pre-installed)
-```
+## Build & Upload
 
-## Configuration
+```bash
+# Build
+pio run
 
-### Air Quality Threshold
-The default threshold is set to 200. To modify:
-```cpp
-int standardAir = 200;  // Change this value as needed
+# Upload
+pio run --target upload
+
+# Serial monitor (9600 baud)
+pio device monitor --baud 9600
 ```
 
-### Servo Range
-The oxygen valve servo operates from 0° (closed) to 180° (open):
-- Modify the range in `Open_Valve()` and `Close_Valve()` functions if needed
+---
 
 ## Usage
 
-1. **Power on** the system
-2. **Monitor readings** on the LCD display and serial monitor (9600 baud)
-3. **Normal operation**: Shows "Air Quality: [value]" and "No Smoke"
-4. **Gas detected**: Shows "Air Quality: [value]" and "Smoke Detected"
-   - LED alarm activates
-   - Oxygen valve opens automatically
-   - Serial monitor shows valve status
-5. **System recovery**: When air quality returns to normal, valve closes automatically
+1. Wire the components according to the pinout table.
+2. Build and upload the firmware to Arduino Uno.
+3. Open Serial Monitor at 9600 baud.
+4. LCD first line shows Air Quailty and current reading.
+5. If reading exceeds the threshold, LCD shows Smoke Detected, LED turns on, and the valve opens.
+6. When reading returns below threshold, LED turns off and the valve closes.
 
-## System Operation
+To adjust sensitivity, change STANDARD_AIR_THRESHOLD in include/config.h.
 
-### Normal Mode
-- Displays current air quality reading
-- Shows "No Smoke" status
-- LED alarm is off
-- Oxygen valve remains closed
+---
 
-### Alert Mode (Gas Detected)
-- Displays "Smoke Detected" warning
-- LED alarm activates (Pin 5 HIGH)
-- Oxygen valve opens (servo moves to 180°)
-- Serial monitor logs valve operation
-
-## Troubleshooting
-
-### Common Issues
-
-**LCD not displaying:**
-- Check I2C connections (SDA/SCL)
-- Verify I2C address (try I2C scanner if needed)
-- Ensure LCD backpack is properly connected
-
-**Sensor readings seem incorrect:**
-- Allow 24-48 hours for MQ135 sensor to stabilize
-- Calibrate in clean air environment
-- Check analog pin connections
-
-**Servo not responding:**
-- Verify power supply (servos need adequate current)
-- Check PWM pin connection (Pin 3)
-- Ensure servo is not mechanically stuck
-
-**Gas always detected:**
-- Sensor may need calibration
-- Adjust `standardAir` threshold value
-- Check for sensor drift over time
-
-## Circuit Diagram
+## File Structure
 
 ```
-Arduino Uno Connections:
-┌─────────────┐
-│  Arduino    │
-│    Uno      │
-├─────────────┤
-│ A0    ←──── MQ135 Signal
-│ A4    ←──── LCD SDA
-│ A5    ←──── LCD SCL
-│ Pin 3 ───→  Servo Signal
-│ Pin 5 ───→  LED (+)
-│ 5V    ───→  Power Rails
-│ GND   ───→  Ground Rails
-└─────────────┘
+Air_Quality_Monitor/
+├── platformio.ini
+├── README.md
+├── photos/
+│   └── .gitkeep
+├── schematic/
+│   └── .gitkeep
+├── include/
+│   ├── config.h
+│   ├── gas_sensor.h
+│   ├── lcd_display.h
+│   ├── alarm_led.h
+│   ├── valve_servo.h
+│   └── air_quality_controller.h
+└── src/
+    ├── main.cpp
+    ├── gas_sensor.cpp
+    ├── lcd_display.cpp
+    ├── alarm_led.cpp
+    ├── valve_servo.cpp
+    └── air_quality_controller.cpp
 ```
 
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+---
 
 ## License
 
-This project is licensed under the terms specified in the LICENSE file.
+See LICENSE.
