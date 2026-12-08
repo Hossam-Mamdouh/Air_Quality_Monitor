@@ -90,26 +90,40 @@ To adjust sensitivity, change STANDARD_AIR_THRESHOLD in include/config.h.
 
 ```
 Air_Quality_Monitor/
-├── platformio.ini
-├── README.md
+├── .github/
+│   └── skills/
+│       └── arduino-from-schematic/
+│           ├── SKILL.md
+│           └── references/
+│               ├── module-template.md
+│               └── readme-template.md
+├── .gitignore
+├── .vscode/
+│   ├── extensions.json
+│   └── settings.json
+├── LICENSE
 ├── photos/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── Air_Quality_Monitor.png
 ├── schematic/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── schematic.jpg
 ├── include/
+│   ├── alarm_led.h
+│   ├── air_quality_controller.h
 │   ├── config.h
 │   ├── gas_sensor.h
 │   ├── lcd_display.h
-│   ├── alarm_led.h
-│   ├── valve_servo.h
-│   └── air_quality_controller.h
-└── src/
-    ├── main.cpp
-    ├── gas_sensor.cpp
-    ├── lcd_display.cpp
-    ├── alarm_led.cpp
-    ├── valve_servo.cpp
-    └── air_quality_controller.cpp
+│   └── valve_servo.h
+├── src/
+│   ├── alarm_led.cpp
+│   ├── air_quality_controller.cpp
+│   ├── gas_sensor.cpp
+│   ├── lcd_display.cpp
+│   ├── main.cpp
+│   └── valve_servo.cpp
+├── platformio.ini
+└── README.md
 ```
 
 ---
