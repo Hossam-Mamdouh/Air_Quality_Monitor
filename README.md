@@ -2,7 +2,7 @@
 
 Modular Arduino Uno project that monitors air quality using an MQ135 gas sensor, shows readings on a 16x2 I2C LCD, controls an alarm LED, and opens or closes an oxygen valve via servo.
 
-![Schematic](schematic/schematic.png)
+![Schematic](schematic/schematic.jpg)
 
 ---
 
